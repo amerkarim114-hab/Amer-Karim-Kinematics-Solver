@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Amer Karim Kinematics Solver</title>
+<style>body{font-family:system-ui,sans-serif;max-width:680px;margin:0 auto;padding:16px;background:#f6f8fb;color:#12202f}.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 6px #0001}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}label{font-size:.8rem}input,button{font-size:1rem;padding:8px;border-radius:8px;border:1px solid #bcc7d4;width:100%;box-sizing:border-box}button{background:#c2410c;color:#fff;border:0;margin-top:10px}.err{color:#b3261e;font-weight:700}code{background:#f0f4f9;padding:2px 4px;border-radius:4px}svg{width:100%;height:90px}</style></head><body>
+<h1>Amer Karim Kinematics Solver</h1><p>Uniformly accelerated motion (Thanawiya physics, SI units). Enter any 3 of the 5 quantities and get the other two with the law and substitution for each step. Offline. By Eng Amer Karim.</p>
+<div class="card"><div class="g"><div><label>u (m/s)</label><input id="u"></div><div><label>v (m/s)</label><input id="v"></div><div><label>a (m/s²)</label><input id="a"></div><div><label>t (s)</label><input id="t"></div><div><label>s (m)</label><input id="s"></div></div><button id="go">Solve</button></div>
+<div class="card" id="out">Example: u = 0, a = 2, t = 5</div>
+<script src="lib.js"></script><script>
+const $=i=>document.getElementById(i),f=x=>+x.toFixed(6);
+$('u').value=0;$('a').value=2;$('t').value=5;
+function run(){const g={};for(const k of 'uvats')g[k]=$(k).value.trim()===''?undefined:$(k).value;
+ try{const r=Kin.solve(g);let h='<h3>Steps</h3><ol>'+r.steps.map(s=>`<li>Law: <code>${s.eq}</code><br>Substitute: <code>${s.sub}</code><br><b>${s.name} = ${f(s.val)}</b></li>`).join('')+'</ol>';
+ h+=`<h3>Result</h3><p>u = ${f(r.values.u)} m/s, v = ${f(r.values.v)} m/s, a = ${f(r.values.a)} m/s², t = ${f(r.values.t)} s, s = ${f(r.values.s)} m</p>`;
+ if(!r.consistent)h+='<p class="err">The values you gave contradict each other.</p>';
+ const T=r.values.t,N=40,xs=[];for(let i=0;i<=N;i++){const tt=T*i/N;xs.push(r.values.u*tt+r.values.a*tt*tt/2)}const mn=Math.min(...xs),mx=Math.max(...xs),sp=(mx-mn)||1;
+ h+='<svg viewBox="0 0 400 90"><polyline fill="none" stroke="#c2410c" stroke-width="2" points="'+xs.map((x,i)=>`${10+i*380/N},${80-(x-mn)/sp*70}`).join(' ')+'"/></svg><small>Position against time</small>';
+ $('out').innerHTML=h}catch(e){$('out').innerHTML='<span class="err">'+e.message+'</span>'}}
+$('go').onclick=run;run();
+</script></body></html>
